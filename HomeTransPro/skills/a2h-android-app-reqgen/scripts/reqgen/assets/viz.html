@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>REQ Trace · Artifact Viz</title>
+  <link rel="stylesheet" href="viz.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="product-mark" aria-hidden="true"><span>R</span><i></i><span>T</span></div>
+    <div class="product-copy">
+      <strong>REQ Trace</strong>
+      <span>Artifact evidence workbench</span>
+    </div>
+    <div class="artifact-chip"><span class="chip-dot"></span>area-graph</div>
+    <div class="header-rule" aria-hidden="true"></div>
+    <div class="coverage-readout" id="coverage-summary">读取覆盖信息…</div>
+    <div class="connection-state" id="connection-state">
+      <span class="status-dot"></span><span>连接本地产物</span>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <aside class="pane navigation-pane" data-pane="navigation" aria-label="导航">
+      <div class="pane-heading navigation-heading">
+        <div>
+          <span class="eyebrow">Navigate</span>
+          <h1 id="project-name">源码项目</h1>
+        </div>
+        <span class="pane-counter" id="nav-counter">LOCAL</span>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="导航类型">
+        <button type="button" role="tab" data-left-mode="source" aria-selected="false">源码目录</button>
+        <button type="button" role="tab" class="active" data-left-mode="dump" aria-selected="true">REQ Dump</button>
+      </div>
+      <div class="tree-scroll" id="source-tree" role="tree" aria-label="源码目录" hidden></div>
+      <div class="tree-scroll" id="dump-tree" role="tree" aria-label="REQ Dump 结构">
+        <div class="tree-message loading-sheen">解析 Dump 结构…</div>
+      </div>
+      <div class="navigation-legend">
+        <span><i class="legend-swatch coverage"></i>SourceCov</span>
+        <span><i class="legend-swatch anchor"></i>Anchor</span>
+        <span class="legend-muted">灰色文件无预览</span>
+      </div>
+    </aside>
+
+    <div class="pane-splitter" data-splitter="navigation" role="separator" aria-label="调整导航栏宽度" aria-orientation="vertical" tabindex="0"></div>
+
+    <section class="pane dump-pane" data-pane="dump" aria-labelledby="dump-title">
+      <div class="pane-heading code-heading">
+        <div>
+          <span class="eyebrow">Artifact / Dump</span>
+          <h2 id="dump-title">area-graph.dump.txt</h2>
+        </div>
+        <span class="pane-counter" id="dump-counter">—</span>
+      </div>
+      <div class="selection-strip" id="dump-selection">选择左侧实体，或点击黄色 @Anchor</div>
+      <div class="code-viewport dump-viewport" id="dump-viewport" tabindex="0" aria-label="完整 area-graph Dump">
+        <div class="virtual-spacer" id="dump-spacer"></div>
+        <div class="virtual-layer" id="dump-layer"></div>
+      </div>
+    </section>
+
+    <div class="pane-splitter" data-splitter="dump" role="separator" aria-label="调整 Dump 栏宽度" aria-orientation="vertical" tabindex="0"></div>
+
+    <section class="pane source-pane" data-pane="source" aria-labelledby="source-title">
+      <div class="pane-heading source-heading">
+        <div class="source-heading-copy">
+          <span class="eyebrow">Original source</span>
+          <h2 id="source-title"><span id="source-path">尚未选择源码</span></h2>
+        </div>
+        <span class="source-meta" id="source-meta">—</span>
+        <button type="button" class="mobile-close" id="source-close" aria-label="关闭源码面板">×</button>
+      </div>
+      <div class="source-stage">
+        <div class="code-viewport source-viewport" id="source-viewport" tabindex="0" aria-label="源码预览">
+          <div class="virtual-spacer" id="source-spacer"></div>
+          <div class="virtual-layer" id="source-layer"></div>
+        </div>
+        <div class="source-empty" id="source-empty">
+          <div class="empty-glyph" aria-hidden="true"><i></i><i></i><i></i></div>
+          <strong id="empty-title">等待证据定位</strong>
+          <p id="empty-detail">从 Dump 结构选择带 @Anchor 的实体，或从源码目录选择文件。</p>
+        </div>
+      </div>
+      <form class="question-strip" id="handoff-form" data-project-explorer-handoff>
+        <label for="question-input">AI 提问</label>
+        <input id="question-input" name="question" autocomplete="off" placeholder="围绕当前源码提出问题…" />
+        <button type="submit" title="在 ProjectExplorer 中继续分析">转到 ProjectExplorer <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="viz.js"></script>
+</body>
+</html>

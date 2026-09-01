@@ -1,0 +1,10 @@
+# 看板导出的静态 HTML（--once --out 产物）
+*.html
+
+# 本机私有配置（硬编码本地绝对路径，不应入库）
+my-*.config.json
+*-spec.config.json
+
+# 调试临时脚本
+_*.mjs
+

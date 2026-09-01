@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>reqgen render-ai 进度看板</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 2rem; color: #1a1a1a; }
+  h1 { font-size: 1.2rem; }
+  .summary { display: flex; gap: 1.5rem; margin-bottom: 1rem; }
+  .summary div { padding: 0.5rem 1rem; border-radius: 6px; background: #f0f0f0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #fafafa; }
+  .status-ok { color: #1a7f37; }
+  .status-error { color: #c62828; }
+  .status-running { color: #9a6700; }
+  .status-retrying { color: #b35c00; }
+  .kind-normal { color: #57606a; }
+  .kind-unreachable { color: #9a3412; font-weight: 600; }
+  #paths-meta { color: #666; font-size: 0.8rem; margin-bottom: 0.15rem; }
+  #meta { color: #666; font-size: 0.8rem; margin-bottom: 0.3rem; }
+  #updated { color: #666; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<h1>reqgen render-ai 进度看板</h1>
+<div id="paths-meta"></div>
+<div id="meta"></div>
+<div id="updated">尚未加载</div>
+<div class="summary" id="summary"></div>
+<table>
+  <thead><tr><th>ID</th><th>类型</th><th>状态</th><th>尝试次数</th><th>耗时</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+if (location.protocol === "file:") {
+  document.getElementById("updated").textContent =
+    "此页面是通过 file:// 直接打开的——浏览器会无条件阻止 fetch() 读取本地文件，" +
+    "不管 status.ndjson 是否在同一目录下都无法读取。请运行 npm run dashboard " +
+    "（或 node --experimental-strip-types src/dashboard-cli.ts）启动本地服务并打开此页面。";
+}
+
+function formatDuration(ms) {
+  return (ms / 1000).toFixed(1) + "s";
+}
+
+async function poll() {
+  if (location.protocol === "file:") return;
+  let text;
+  try {
+    text = await (await fetch("status.ndjson", { cache: "no-store" })).text();
+  } catch (error) {
+    document.getElementById("updated").textContent = "读取 status.ndjson 失败: " + error.message;
+    return;
+  }
+  const events = text.split("\n").filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
+  const now = Date.now();
+  let total = null;
+  let mode = null;
+  let perFeature = null;
+  let projectRoot = null;
+  let inputDirectory = null;
+  let outputDirectory = null;
+  let overviewEvent = null;
+  let retryCount = 0;
+  const byRequirement = new Map();
+  for (const event of events) {
+    if (event.phase === "plan") {
+      total = event.total;
+      mode = event.mode ?? null;
+      perFeature = event.perFeature ?? null;
+      projectRoot = event.projectRoot ?? null;
+      inputDirectory = event.inputDirectory ?? null;
+      outputDirectory = event.outputDirectory ?? null;
+      continue;
+    }
+    if (event.phase === "retry-scheduled") { retryCount++; }
+    if (event.phase === "overview") { overviewEvent = event; continue; }
+    const id = "requirementId" in event ? event.requirementId : event.areaId;
+    const entry = byRequirement.get(id) ?? { id, firstStart: null, attempt: 1, state: "running", kind: "normal" };
+    if (event.phase === "start") {
+      if (entry.firstStart == null) entry.firstStart = event.timestamp;
+      entry.attempt = event.attempt;
+      entry.state = "running";
+      entry.retryAt = null;
+      if (event.kind) entry.kind = event.kind;
+    } else if (event.phase === "retry-scheduled") {
+      entry.state = "retrying";
+      entry.attempt = event.attempt;
+      entry.retryAt = event.retryAt;
+      entry.reason = event.reason;
+    } else if (event.phase === "finish") {
+      entry.state = "done";
+      entry.status = event.status;
+      entry.finishedAt = event.timestamp;
+    }
+    byRequirement.set(id, entry);
+  }
+  const rows = [...byRequirement.values()];
+  const launchLabel = mode === "shell" ? "shell（统一自检协议）"
+    : mode === "shell-legacy" ? "shell-legacy（内联 prompt 协议）"
+    : mode === "subagent" ? "subagent（Task 子任务派发）"
+    : mode ?? "未知";
+  const renderLabel = perFeature === true ? "per-feature（每个 Feature 一个会话）"
+    : perFeature === false ? "per-area（每个 Area 一个会话）"
+    : "未知";
+  document.getElementById("paths-meta").textContent =
+    "安卓项目路径: " + (projectRoot ?? "未知") +
+    " | 输入路径: " + (inputDirectory ?? "未知") +
+    " | 输出路径: " + (outputDirectory ?? "未知");
+  document.getElementById("meta").textContent = "启动模式：" + launchLabel + "  |  渲染粒度：" + renderLabel;
+
+  const done = rows.filter((row) => row.state === "done");
+  const ok = done.filter((row) => row.status === "ok").length;
+  const error = done.filter((row) => row.status !== "ok").length;
+  const totalCount = total ?? rows.length;
+  const running = totalCount - done.length;
+  document.getElementById("summary").innerHTML =
+    "<div>总计 " + totalCount + "</div><div class=\"status-ok\">成功 " + ok + "</div><div class=\"status-error\">失败/兜底 " + error + "</div><div class=\"status-running\">进行中 " + running + "</div>";
+  document.getElementById("rows").innerHTML = rows.map((row) => {
+    let cls, label;
+    if (row.state === "done") {
+      cls = row.status === "ok" ? "ok" : "error";
+      label = row.status === "ok" ? "成功" : ("失败/兜底 (" + row.status + ")");
+    } else if (row.state === "retrying") {
+      cls = "retrying";
+      const secondsLeft = Math.max(0, Math.ceil((row.retryAt - now) / 1000));
+      label = "在 " + secondsLeft + "s 后重试（原因：" + row.reason + "）";
+    } else {
+      cls = "running";
+      label = "运行中";
+    }
+    const duration = row.firstStart == null ? "" : formatDuration((row.finishedAt ?? now) - row.firstStart);
+    const kindLabel = row.kind === "unreachable" ? "不可达兜底" : "普通";
+    return "<tr><td>" + row.id + "</td><td class=\"kind-" + row.kind + "\">" + kindLabel + "</td><td class=\"status-" + cls + "\">" + label + "</td><td>" + row.attempt + "</td><td>" + duration + "</td></tr>";
+  }).join("") + (overviewEvent ? (
+    "<tr style=\"border-top:2px solid #999\"><td>overview</td><td>审计概览</td>" +
+    "<td class=\"status-" + (overviewEvent.status === "ok" ? "ok" : "error") + "\">" +
+    (overviewEvent.status === "ok" ? "通过" : (overviewEvent.issues + " 个问题")) +
+    " " + (overviewEvent.unquotedUiText || 0) + " / " + (overviewEvent.quotedCodeIdent || 0) + " / " + (overviewEvent.formatIssues || 0) +
+    "</td><td>" + (overviewEvent.attempt || 1) + "</td><td>" +
+    (overviewEvent.durationMs ? (overviewEvent.durationMs / 1000).toFixed(1) + "s" : "") +
+    "</td></tr>"
+  ) : "");
+  document.getElementById("updated").textContent = "最后更新: " + new Date().toLocaleTimeString();
+}
+poll();
+setInterval(poll, 1500);
+</script>
+</body>
+</html>

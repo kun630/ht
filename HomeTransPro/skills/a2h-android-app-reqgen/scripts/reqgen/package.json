@@ -1,0 +1,30 @@
+{
+  "name": "mobile-app-reqgen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.17.0",
+  "scripts": {
+    "build:viz-client": "tsc -p tsconfig.viz-client.json",
+    "previz": "npm run build:viz-client",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "homegraph": "node --experimental-strip-types src/homegraph-cli.ts",
+    "stagem": "node --experimental-strip-types src/stagem-cli.ts",
+    "stage2": "node --experimental-strip-types src/stage2-cli.ts",
+    "dashboard": "node --experimental-strip-types src/dashboard-cli.ts",
+    "dump": "node --experimental-strip-types src/dump-cli.ts",
+    "viz": "node --experimental-strip-types src/viz-cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "homegraph": "1.5.2",
+    "tree-sitter-wasms": "^0.1.13",
+    "web-tree-sitter": "^0.20.8",
+    "zod": "^4.4.3"
+  }
+}

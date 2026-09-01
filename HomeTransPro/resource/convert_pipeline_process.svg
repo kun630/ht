@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1120" width="1120" height="1120">
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 20px; font-weight: 600; fill: #111827; }
+    .sub   { font-size: 12px; fill: #6b7280; }
+    .banner{ font-size: 12px; fill: #047857; font-weight: 600; }
+    .nt    { font-size: 14px; font-weight: 600; fill: #111827; }
+    .ns    { font-size: 11px; fill: #6b7280; }
+    .pin   { font-size: 11px; fill: #1d4ed8; }
+    .pout  { font-size: 11px; fill: #047857; }
+    .dlab  { font-size: 11px; font-weight: 600; fill: #047857; }
+    .lg    { font-size: 12px; fill: #374151; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowg" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="1120" fill="#ffffff"/>
+  <text x="40" y="40" class="title">Android → HarmonyOS 迁移流程 · 4步主流程</text>
+  <text x="40" y="62" class="sub">蓝箭头=执行顺序；绿色=参数/产物传递；橙色框=人工介入</text>
+  <rect x="280" y="70" width="560" height="44" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="560" y="90" text-anchor="middle" class="banner">公共入参（所有步骤共享）：android_project_dir · harmony_project_dir</text>
+  <text x="560" y="106" text-anchor="middle" class="banner">步骤1架构文档绑定后续步骤；步骤2/4产物写入harmony_project_dir</text>
+
+  <!-- 开始 -->
+  <rect x="340" y="140" width="440" height="50" rx="25.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="560" y="170" text-anchor="middle" class="nt">开始：准备 Android 源项目 + 鸿蒙目标项目</text>
+
+  <!-- 步骤1: 架构生成 -->
+  <rect x="310" y="240" width="500" height="110" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="560" y="258" text-anchor="middle" class="nt">步骤1 架构生成</text>
+  <text x="560" y="276" text-anchor="middle" class="ns">skill:a2h-arch-generate</text>
+  <text x="560" y="296" text-anchor="middle" class="pin">入参: android_project_dir + [--app-module, --conversion-mode, --allow-existing ...]</text>
+  <text x="560" y="315" text-anchor="middle" class="pout">出参: PROJECT_DESIGN.md + database_design.md + preferences_design.md</text>
+  <text x="560" y="334" text-anchor="middle" class="pout">出参: 鸿蒙空工程骨架（devecocli搭建，--allow-existing可复用已有工程）</text>
+
+  <!-- 步骤2: UI迁移 -->
+  <rect x="310" y="400" width="500" height="134" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="560" y="418" text-anchor="middle" class="nt">步骤2 UI迁移</text>
+  <text x="560" y="436" text-anchor="middle" class="ns">skill:a2h-batch-ui-align</text>
+  <text x="560" y="454" text-anchor="middle" class="ns">(内置: a2h-resource-convert · a2h-utg-static-bin · a2h-utg-crawler · a2h-fix-build-errors)</text>
+  <text x="560" y="474" text-anchor="middle" class="pin">入参: 公共入参 + apk_path + [ui_info_root, pages]</text>
+  <text x="560" y="493" text-anchor="middle" class="pout">出参: ArkTS页面(MVVM) + 资源 + resource_mapping.md + batch_report.md</text>
+  <text x="560" y="512" text-anchor="middle" class="pout">出参: UTG workspace（utg.json + click_paths.json，供步骤3使用）</text>
+
+  <!-- 步骤3: 生成需求规格流水线 -->
+  <rect x="310" y="584" width="500" height="116" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="560" y="602" text-anchor="middle" class="nt">步骤3 生成需求规格流水线</text>
+  <text x="560" y="620" text-anchor="middle" class="ns">skill:a2h-spec-generate-pipeline</text>
+  <text x="560" y="638" text-anchor="middle" class="ns">(Stage1: a2h-android-app-reqgen → Stage2: a2h-spec-generate-batch)</text>
+  <text x="560" y="658" text-anchor="middle" class="pin">入参: android_project_dir + utg-workspace + [output]</text>
+  <text x="560" y="677" text-anchor="middle" class="pout">出参: specs.json + 〈feature〉-SPEC.md (多个) + conversion-order.md</text>
+
+  <!-- 步骤4: 规格设计实现流水线 -->
+  <rect x="300" y="750" width="520" height="140" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="560" y="768" text-anchor="middle" class="nt">步骤4 规格设计实现流水线</text>
+  <text x="560" y="786" text-anchor="middle" class="ns">skill:a2h-spec-design-pipeline</text>
+  <text x="560" y="804" text-anchor="middle" class="ns">(逐spec: A设计 → B逻辑转换 → B2语义文档 → C提交 "spec N")</text>
+  <text x="560" y="824" text-anchor="middle" class="pin">入参: specs.json + 公共入参 + [design_output_dir, --skip-test, --engine]</text>
+  <text x="560" y="843" text-anchor="middle" class="pout">出参: 业务逻辑代码 + SPEC_DESIGN_N.md + 语义文档 + git提交</text>
+  <text x="560" y="866" text-anchor="middle" class="ns">--skip-test false 时额外执行逐spec真机自测（需鸿蒙真机 + test_case.md）</text>
+
+  <!-- 步骤5: 人工验收 -->
+  <rect x="310" y="940" width="500" height="80" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <circle cx="334.0" cy="973" r="4.5" fill="#ea580c"/>
+  <path d="M 327.0,988 Q 334.0,979 341.0,988" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="574" y="972" text-anchor="middle" class="nt">步骤5 人工验收</text>
+  <text x="574" y="994" text-anchor="middle" class="ns">通读报告 + 真机走查 + 处理遗留缺陷/TODO</text>
+
+  <!-- 产物：可发布的 HarmonyOS 应用 -->
+  <rect x="400" y="1060" width="320" height="36" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="560" y="1082" text-anchor="middle" class="nt">产物：可发布的 HarmonyOS 应用</text>
+
+  <!-- 执行顺序箭头 -->
+  <path d="M560,190 V240" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M560,350 V400" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M560,534 V584" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M560,700 V750" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M560,890 V940" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M560,1020 V1060" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 架构文档 → 步骤4 -->
+  <path d="M810,295 H895 V818 H822" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowg)"/>
+
+  <!-- 标签 -->
+  <rect x="440" y="367" width="240" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+  <text x="560" y="379" text-anchor="middle" class="dlab">三份架构文档 + 工程骨架</text>
+
+  <rect x="410" y="551" width="300" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+  <text x="560" y="563" text-anchor="middle" class="dlab">UTG workspace（utg.json + click_paths.json）</text>
+
+  <rect x="455" y="717" width="210" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+  <text x="560" y="729" text-anchor="middle" class="dlab">specs.json ⇒ spec清单</text>
+
+  <rect x="405" y="907" width="310" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+  <text x="560" y="919" text-anchor="middle" class="dlab">pipeline-manifest.md + 汇总报告 + 构建产物</text>
+
+  <text x="902" y="310" class="dlab">架构文档 ⇒ 步骤4绑定</text>
+
+  <!-- 图例 -->
+  <g transform="translate(40,940)">
+    <line x1="0" y1="6" x2="26" y2="6" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <text x="34" y="10" class="lg">执行顺序</text>
+    <line x1="0" y1="26" x2="26" y2="26" stroke="#059669" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowg)"/>
+    <text x="34" y="30" class="lg">参数 / 产物传递</text>
+    <rect x="0" y="42" width="20" height="14" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="34" y="53" class="lg">自动化步骤（skill）</text>
+    <rect x="0" y="64" width="20" height="14" rx="3" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
+    <text x="34" y="75" class="lg">人工介入</text>
+  </g>
+</svg>

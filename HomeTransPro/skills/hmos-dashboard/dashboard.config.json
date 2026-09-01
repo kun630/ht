@@ -1,0 +1,14 @@
+{
+  "projects": [
+    {
+      "name": "MusicPlayer",
+      "path": "D:\\Work\\Cangjie\\CJ-Benchmark\\migration-music-player-hmos"
+    }
+  ],
+  "android_paths": [
+    "D:\\Work\\Cangjie\\CJ-Benchmark\\migration-music-player"
+  ],
+  "specs_json": "D:\\Work\\Cangjie\\CJ-Benchmark\\migration-music-player-hmos\\.app-reqgen\\migration-music-player--2026-08-26_09-45-00\\generation\\specs\\specs.json",
+  "spec_design_dir": "D:\\Work\\Cangjie\\CJ-Benchmark\\migration-music-player-hmos\\spec_design",
+  "spec_pipeline_state": "D:\\Work\\Cangjie\\CJ-Benchmark\\migration-music-player-hmos\\.hometrans\\spec_pipeline_state.json"
+}
