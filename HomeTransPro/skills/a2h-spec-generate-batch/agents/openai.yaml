@@ -1,4 +1,0 @@
-interface:
-  display_name: "HMOS Spec Generate Batch"
-  short_description: "按闭区间并发生成页面 SPEC，汇总审计后统一排序"
-  default_prompt: "Use $a2h-spec-generate-batch with reqs_dir, req_range=1..2, and android_project to generate and order SPECs."
